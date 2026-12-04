@@ -41,7 +41,7 @@ Gaps:
 
 ## Phase 2 — Reader engagement (small, code)
 
-- [ ] Share links (LinkedIn, X, Bluesky, copy link) — plain intent URLs, no third-party SDKs
+- [ ] Share links (LinkedIn, X, copy link) — plain intent URLs, no third-party SDKs
 - [ ] Author box at the end: photo, one-line bio, links, "Let's talk" → `/#contact`
 - [ ] "Next / previous post" or 2 related posts by shared tags
 - [ ] Latest 2–3 posts teaser on the home page (internal links to the blog)
@@ -60,7 +60,7 @@ The portfolio is always the **canonical** source; everything else points back to
 1. Publish on the site (`draft: false`), verify OG preview.
 2. **Cross-post** to dev.to and Hashnode with `canonical_url` set to the portfolio URL (no duplicate-content penalty, extra reach). Medium optional (import tool sets canonical).
 3. **LinkedIn:** native post (hook + 3–5 takeaways + code screenshot), link in the first comment — LinkedIn deprioritizes posts with outbound links in the body.
-4. **X / Bluesky:** short thread (hook → 3–4 key points → link in the last post).
+4. **X:** short thread (hook → 3–4 key points → link in the last post).
 5. **Communities when relevant:** Reddit (r/nextjs, r/webdev), Hacker News "Show HN" for projects, Spanish-speaking dev communities.
 6. Reply to comments in the first 24h; reuse questions as future topics.
 
