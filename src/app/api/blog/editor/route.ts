@@ -7,7 +7,7 @@ import {
   postPath,
   readPostSource,
   serializePost,
-  writeCover,
+  writeImage,
   writePost,
 } from '@/lib/blog-editor';
 import type { PostMetadata } from '@/lib/post-utils';
@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
   try {
     const metadata = JSON.parse(String(form.get('metadata'))) as PostMetadata;
     const cover = form.get('cover');
-    if (cover instanceof File && cover.size > 0) metadata.cover = await writeCover(slug, cover);
+    if (cover instanceof File && cover.size > 0)
+      metadata.cover = await writeImage(slug, cover, 'cover');
 
     await writePost(slug, serializePost(metadata, String(form.get('body') ?? '')));
     return NextResponse.json({ slug, metadata });

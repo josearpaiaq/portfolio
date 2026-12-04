@@ -9,7 +9,11 @@ export interface PostMetadata {
   tags?: string[];
   // Path under /public, e.g. /blog/<slug>/cover.png. Shown on the blog index and as the post header.
   cover?: string;
+  // Describes the image for screen readers and SEO (not a credit).
   coverAlt?: string;
+  // Attribution when the cover isn't yours, e.g. 'Photo by Jane Doe on Unsplash'.
+  coverCredit?: string;
+  coverCreditUrl?: string;
   // Drafts are excluded from the list, sitemap, feed and static routes.
   draft?: boolean;
 }

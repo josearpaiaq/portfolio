@@ -10,6 +10,8 @@ export default function PostHeader({
   tags,
   cover,
   coverAlt,
+  coverCredit,
+  coverCreditUrl,
   readingTime,
 }: PostMetadata & { readingTime: number }) {
   return (
@@ -42,18 +44,36 @@ export default function PostHeader({
         </ul>
       )}
       {cover && (
-        <div className="relative mt-4 aspect-[1200/630] overflow-hidden rounded-lg border border-border bg-muted">
-          <Image
-            src={cover}
-            alt={coverAlt ?? ''}
-            fill
-            priority
-            // The editor previews local files as blob: URLs, which the optimizer can't fetch.
-            unoptimized={cover.startsWith('blob:')}
-            sizes="(min-width: 768px) 704px, 100vw"
-            className="object-cover"
-          />
-        </div>
+        <figure className="mt-4 flex flex-col gap-2">
+          <div className="relative aspect-[1200/630] overflow-hidden rounded-lg border border-border bg-muted">
+            <Image
+              src={cover}
+              alt={coverAlt ?? ''}
+              fill
+              priority
+              // The editor previews local files as blob: URLs, which the optimizer can't fetch.
+              unoptimized={cover.startsWith('blob:')}
+              sizes="(min-width: 768px) 704px, 100vw"
+              className="object-cover"
+            />
+          </div>
+          {coverCredit && (
+            <figcaption className="text-xs text-muted-foreground">
+              {coverCreditUrl ? (
+                <a
+                  href={coverCreditUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  {coverCredit}
+                </a>
+              ) : (
+                coverCredit
+              )}
+            </figcaption>
+          )}
+        </figure>
       )}
     </header>
   );

@@ -9,7 +9,7 @@ const POSTS_DIR = path.join(process.cwd(), 'src/content/blog');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 const METADATA_RE = /^export const metadata = (\{[\s\S]*?^\});\s*$/m;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const COVER_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'avif'];
+const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif'];
 
 export function isValidSlug(slug: string) {
   return SLUG_RE.test(slug);
@@ -61,14 +61,24 @@ export async function writePost(slug: string, content: string) {
   await fs.writeFile(filepath, await prettier.format(content, { ...options, filepath }), 'utf8');
 }
 
-// Saves the cover to public/blog/<slug>/cover.<ext> and returns its public path.
-export async function writeCover(slug: string, file: File) {
+// Saves an image to public/blog/<slug>/<name>.<ext> and returns its public path.
+export async function writeImage(slug: string, file: File, name: string) {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (!COVER_EXTENSIONS.includes(extension)) {
-    throw new Error(`Cover must be one of: ${COVER_EXTENSIONS.join(', ')}`);
+  if (!IMAGE_EXTENSIONS.includes(extension)) {
+    throw new Error(`Image must be one of: ${IMAGE_EXTENSIONS.join(', ')}`);
   }
   const dir = path.join(PUBLIC_DIR, 'blog', slug);
   await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, `cover.${extension}`), Buffer.from(await file.arrayBuffer()));
-  return `/blog/${slug}/cover.${extension}`;
+  await fs.writeFile(path.join(dir, `${name}.${extension}`), Buffer.from(await file.arrayBuffer()));
+  return `/blog/${slug}/${name}.${extension}`;
+}
+
+// Turns an uploaded file name into a safe base name: "My Diagram (1).PNG" → "my-diagram-1".
+export function imageBaseName(fileName: string) {
+  const base = fileName
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base || 'image';
 }

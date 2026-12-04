@@ -1,9 +1,11 @@
 'use client';
 
 import { run } from '@mdx-js/mdx';
+import { ImagePlus } from 'lucide-react';
 import type { MDXContent } from 'mdx/types';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as runtime from 'react/jsx-runtime';
+import ImagePicker, { IMAGE_ACCEPT } from '@/components/blog/ImagePicker';
 import PostHeader from '@/components/blog/PostHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,6 +47,8 @@ export default function PostEditor() {
   const [Content, setContent] = useState<MDXContent | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const components = useMDXComponents();
   const readingTime = getReadingTime(countWords(body));
@@ -149,6 +153,23 @@ export default function PostEditor() {
     refreshSlugs();
   };
 
+  // Uploads an image to public/blog/<slug>/ and inserts its Markdown at the cursor.
+  const insertImage = async (file?: File) => {
+    if (!file?.type.startsWith('image/')) return;
+    const form = new FormData();
+    form.set('slug', effectiveSlug);
+    form.set('file', file);
+    const res = await fetch('/api/blog/editor/image', { method: 'POST', body: form });
+    const data = (await res.json()) as { src?: string; error?: string };
+    if (!data.src) return setStatus({ kind: 'error', message: data.error });
+
+    const textarea = bodyRef.current;
+    const start = textarea?.selectionStart ?? body.length;
+    const end = textarea?.selectionEnd ?? body.length;
+    const snippet = `\n![Describe the image](${data.src})\n`;
+    setBody((prev) => prev.slice(0, start) + snippet + prev.slice(end));
+  };
+
   const previewMetadata = useMemo(
     () => ({
       ...metadata,
@@ -246,37 +267,90 @@ export default function PostEditor() {
           />
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Cover image (optional)" htmlFor="cover" hint="1200×630 works best">
-            <Input
-              id="cover"
-              type="file"
-              accept=".png,.jpg,.jpeg,.webp,.avif"
-              onChange={(event) => setCoverFile(event.target.files?.[0] ?? null)}
-            />
-          </Field>
-          <Field label="Cover alt text" htmlFor="coverAlt">
-            <Input
-              id="coverAlt"
-              value={metadata.coverAlt ?? ''}
-              onChange={(event) => update('coverAlt', event.target.value || undefined)}
-            />
-          </Field>
-        </div>
-        {metadata.cover && !coverFile && (
-          <p className="text-xs text-muted-foreground">
-            Current cover: <code>{metadata.cover}</code>{' '}
-            <button type="button" className="underline" onClick={() => update('cover', undefined)}>
-              remove
-            </button>
-          </p>
+        <Field label="Cover image (optional)" htmlFor="cover">
+          <ImagePicker
+            id="cover"
+            src={coverPreview ?? metadata.cover}
+            onSelect={setCoverFile}
+            onRemove={() => {
+              setCoverFile(null);
+              update('cover', undefined);
+            }}
+          />
+        </Field>
+        {(coverPreview || metadata.cover) && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Cover alt text" htmlFor="coverAlt" hint="What the image shows">
+              <Input
+                id="coverAlt"
+                value={metadata.coverAlt ?? ''}
+                onChange={(event) => update('coverAlt', event.target.value || undefined)}
+              />
+            </Field>
+            <Field label="Credit" htmlFor="coverCredit" hint="If the image isn't yours">
+              <Input
+                id="coverCredit"
+                placeholder="Photo by Jane Doe on Unsplash"
+                value={metadata.coverCredit ?? ''}
+                onChange={(event) => update('coverCredit', event.target.value || undefined)}
+              />
+            </Field>
+            <Field
+              label="Credit link (optional)"
+              htmlFor="coverCreditUrl"
+              className="sm:col-span-2"
+            >
+              <Input
+                id="coverCreditUrl"
+                type="url"
+                placeholder="https://unsplash.com/photos/…"
+                value={metadata.coverCreditUrl ?? ''}
+                onChange={(event) => update('coverCreditUrl', event.target.value || undefined)}
+              />
+            </Field>
+          </div>
         )}
 
-        <Field label="Content (MDX)" htmlFor="body" className="flex-1">
+        <Field
+          label="Content (MDX)"
+          htmlFor="body"
+          className="flex-1"
+          action={
+            <>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept={IMAGE_ACCEPT}
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(event) => {
+                  insertImage(event.target.files?.[0]);
+                  event.target.value = '';
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => imageInputRef.current?.click()}
+              >
+                <ImagePlus className="mr-2 h-4 w-4" />
+                Insert image
+              </Button>
+            </>
+          }
+        >
           <Textarea
             id="body"
+            ref={bodyRef}
             value={body}
             onChange={(event) => setBody(event.target.value)}
+            onDrop={(event) => {
+              const file = event.dataTransfer.files[0];
+              if (!file) return;
+              event.preventDefault();
+              insertImage(file);
+            }}
             className="min-h-[24rem] flex-1 font-mono text-sm"
             placeholder={'Write in Markdown/MDX…\n\n## A heading\n\n```ts\nconst x = 1;\n```'}
           />
@@ -329,12 +403,14 @@ function Field({
   label,
   htmlFor,
   hint,
+  action,
   className,
   children,
 }: {
   label: string;
   htmlFor: string;
   hint?: string;
+  action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -343,6 +419,7 @@ function Field({
       <div className="flex items-baseline justify-between gap-2">
         <Label htmlFor={htmlFor}>{label}</Label>
         {hint && <span className="font-mono text-xs text-muted-foreground">{hint}</span>}
+        {action}
       </div>
       {children}
     </div>
