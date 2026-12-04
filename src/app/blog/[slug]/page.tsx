@@ -4,7 +4,9 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
-import { formatPostDate, getPost, getPosts } from '@/lib/blog';
+import { mediaLinks } from '@/constants';
+import PostHeader from '@/components/blog/PostHeader';
+import { getPost, getPosts } from '@/lib/blog';
 
 const siteUrl = process.env.URL ?? 'http://localhost:3000';
 
@@ -48,7 +50,15 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { title, description, publishedAt, updatedAt, tags, Content } = await getPost(slug);
+  const { Content, ...post } = await getPost(slug);
+  const { title, description, publishedAt, updatedAt, tags, cover, wordCount } = post;
+  const postUrl = `${siteUrl}/blog/${slug}`;
+  const author = {
+    '@type': 'Person',
+    name: 'Jose Arpaia Quintero',
+    url: siteUrl,
+    sameAs: [mediaLinks.github, mediaLinks.linkedin],
+  };
 
   const postJsonLd = {
     '@context': 'https://schema.org',
@@ -57,10 +67,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     description,
     datePublished: publishedAt,
     dateModified: updatedAt ?? publishedAt,
-    url: `${siteUrl}/blog/${slug}`,
-    image: `${siteUrl}/blog/${slug}/opengraph-image`,
+    url: postUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+    image: cover ? `${siteUrl}${cover}` : `${postUrl}/opengraph-image`,
     keywords: tags,
-    author: { '@type': 'Person', name: 'Jose Arpaia Quintero', url: siteUrl },
+    wordCount,
+    author,
+    publisher: author,
   };
 
   return (
@@ -77,13 +90,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10 md:px-10">
         <article className="flex flex-col gap-8">
-          <header className="flex flex-col gap-3">
-            <time dateTime={publishedAt} className="font-mono text-xs text-muted-foreground">
-              {formatPostDate(publishedAt)}
-            </time>
-            <h1 className="text-balance text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-            <p className="text-lg leading-relaxed text-muted-foreground">{description}</p>
-          </header>
+          <PostHeader {...post} />
 
           <div className="prose max-w-none">
             <Content />

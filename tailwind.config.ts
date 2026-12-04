@@ -77,6 +77,15 @@ const config: Config = {
             '--tw-prose-pre-bg': 'hsl(var(--muted))',
             '--tw-prose-th-borders': 'hsl(var(--border))',
             '--tw-prose-td-borders': 'hsl(var(--border))',
+            // Drop the plugin's literal backticks around inline code; use a subtle chip instead.
+            'code::before': { content: 'none' },
+            'code::after': { content: 'none' },
+            ':not(pre) > code': {
+              backgroundColor: 'hsl(var(--muted))',
+              borderRadius: '0.25rem',
+              padding: '0.125rem 0.375rem',
+              fontWeight: '500',
+            },
           },
         },
       },

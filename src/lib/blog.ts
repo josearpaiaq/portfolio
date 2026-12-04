@@ -1,23 +1,24 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { MDXContent } from 'mdx/types';
+import { countWords, getReadingTime, type PostMetadata } from '@/lib/post-utils';
 
-export interface PostMetadata {
-  title: string;
-  description: string;
-  // ISO dates (YYYY-MM-DD)
-  publishedAt: string;
-  updatedAt?: string;
-  tags?: string[];
-  // Drafts are excluded from the list, sitemap, feed and static routes.
-  draft?: boolean;
-}
+export { formatPostDate, type PostMetadata } from '@/lib/post-utils';
 
 export interface Post extends PostMetadata {
   slug: string;
+  wordCount: number;
+  // Minutes, rounded up.
+  readingTime: number;
 }
 
 const POSTS_DIR = path.join(process.cwd(), 'src/content/blog');
+
+// Counts words in the raw MDX source, skipping the metadata export.
+async function getWordCount(slug: string): Promise<number> {
+  const source = await fs.readFile(path.join(POSTS_DIR, `${slug}.mdx`), 'utf8');
+  return countWords(source.replace(/^export const metadata[\s\S]*?^};$/m, ''));
+}
 
 export async function getPostSlugs(): Promise<string[]> {
   const files = await fs.readdir(POSTS_DIR);
@@ -25,11 +26,14 @@ export async function getPostSlugs(): Promise<string[]> {
 }
 
 export async function getPost(slug: string): Promise<Post & { Content: MDXContent }> {
-  const { default: Content, metadata } = (await import(`@/content/blog/${slug}.mdx`)) as {
-    default: MDXContent;
-    metadata: PostMetadata;
-  };
-  return { slug, ...metadata, Content };
+  const [{ default: Content, metadata }, wordCount] = await Promise.all([
+    import(`@/content/blog/${slug}.mdx`) as Promise<{
+      default: MDXContent;
+      metadata: PostMetadata;
+    }>,
+    getWordCount(slug),
+  ]);
+  return { slug, ...metadata, wordCount, readingTime: getReadingTime(wordCount), Content };
 }
 
 // Published posts, newest first.
@@ -44,13 +48,4 @@ export async function getPosts(): Promise<Post[]> {
   return posts
     .filter((post) => !post.draft)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-}
-
-export function formatPostDate(date: string) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
 }
