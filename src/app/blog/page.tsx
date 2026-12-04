@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import EditorLink from '@/components/blog/EditorLink';
 import Footer from '@/components/Footer';
 import SectionHeading from '@/components/SectionHeading';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -45,7 +46,10 @@ export default async function BlogPage() {
             Back to home
           </Link>
         </Button>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <EditorLink />
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-10 md:px-10">

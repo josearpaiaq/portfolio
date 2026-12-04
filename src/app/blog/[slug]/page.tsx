@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { mediaLinks } from '@/constants';
+import EditorLink from '@/components/blog/EditorLink';
 import PostHeader from '@/components/blog/PostHeader';
 import { getPost, getPosts } from '@/lib/blog';
 
@@ -85,7 +86,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             All posts
           </Link>
         </Button>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <EditorLink slug={slug} />
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-10 md:px-10">

@@ -1,0 +1,74 @@
+// Server helpers for the dev-only blog editor (/blog/editor). Never used in production.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { PostMetadata } from '@/lib/post-utils';
+
+export const isEditorEnabled = process.env.NODE_ENV === 'development';
+
+const POSTS_DIR = path.join(process.cwd(), 'src/content/blog');
+const PUBLIC_DIR = path.join(process.cwd(), 'public');
+const METADATA_RE = /^export const metadata = (\{[\s\S]*?^\});\s*$/m;
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const COVER_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'avif'];
+
+export function isValidSlug(slug: string) {
+  return SLUG_RE.test(slug);
+}
+
+export function postPath(slug: string) {
+  return path.join(POSTS_DIR, `${slug}.mdx`);
+}
+
+export async function listPostSlugs() {
+  const files = await fs.readdir(POSTS_DIR);
+  return files.filter((file) => file.endsWith('.mdx')).map((file) => file.replace(/\.mdx$/, ''));
+}
+
+export async function readPostSource(slug: string) {
+  const source = await fs.readFile(postPath(slug), 'utf8');
+  const match = source.match(METADATA_RE);
+  if (!match) throw new Error(`No metadata export found in ${slug}.mdx`);
+  // Our own post files on a dev machine: evaluating the object literal is fine here.
+  const metadata = new Function(`return ${match[1]}`)() as PostMetadata;
+  const body = source.slice((match.index ?? 0) + match[0].length).replace(/^\n+/, '');
+  return { metadata, body };
+}
+
+// Serializes metadata in the same style as hand-written posts (unquoted keys, single quotes).
+function serializeValue(value: unknown): string {
+  if (typeof value === 'string') {
+    // Prettier style: single quotes unless the string contains one.
+    if (value.includes("'") && !value.includes('"')) return JSON.stringify(value);
+    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  }
+  if (Array.isArray(value)) return `[${value.map(serializeValue).join(', ')}]`;
+  return String(value);
+}
+
+export function serializePost(metadata: PostMetadata, body: string) {
+  const lines = Object.entries(metadata)
+    .filter(([, value]) => value !== undefined && value !== '' && value !== false)
+    .filter(([, value]) => !(Array.isArray(value) && value.length === 0))
+    .map(([key, value]) => `  ${key}: ${serializeValue(value)},`);
+  return `export const metadata = {\n${lines.join('\n')}\n};\n\n${body.trim()}\n`;
+}
+
+// Formats with the project's Prettier config so saved files match `npm run prettier`.
+export async function writePost(slug: string, content: string) {
+  const filepath = postPath(slug);
+  const prettier = await import('prettier');
+  const options = await prettier.resolveConfig(filepath);
+  await fs.writeFile(filepath, await prettier.format(content, { ...options, filepath }), 'utf8');
+}
+
+// Saves the cover to public/blog/<slug>/cover.<ext> and returns its public path.
+export async function writeCover(slug: string, file: File) {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (!COVER_EXTENSIONS.includes(extension)) {
+    throw new Error(`Cover must be one of: ${COVER_EXTENSIONS.join(', ')}`);
+  }
+  const dir = path.join(PUBLIC_DIR, 'blog', slug);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, `cover.${extension}`), Buffer.from(await file.arrayBuffer()));
+  return `/blog/${slug}/cover.${extension}`;
+}
