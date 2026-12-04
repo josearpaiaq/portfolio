@@ -1,26 +1,27 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 
-// Crossfades between routes (namely / and /2d) so switching versions feels
-// like one continuous experience instead of a hard cut.
+// Fades the new route in after client-side navigation. No exit animation: the
+// App Router swaps children immediately, so an exit would fade out the *new*
+// page and then fade it back in (visible double flash).
 export default function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
+  // Skip the fade on the first loaded page so hard loads render instantly.
+  const [initialPathname] = useState(pathname);
+  const animate = !reducedMotion && pathname !== initialPathname;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={{ opacity: reducedMotion ? 1 : 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: reducedMotion ? 1 : 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.35, ease: 'easeInOut' }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={animate ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
   );
 }
