@@ -4,9 +4,12 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
-import { mediaLinks } from '@/constants';
+import { mediaLinks, xHandle } from '@/constants';
+import AuthorBox from '@/components/blog/AuthorBox';
 import EditorLink from '@/components/blog/EditorLink';
 import PostHeader from '@/components/blog/PostHeader';
+import PostNav from '@/components/blog/PostNav';
+import ShareLinks from '@/components/blog/ShareLinks';
 import { getPost, getPosts } from '@/lib/blog';
 
 const siteUrl = process.env.URL ?? 'http://localhost:3000';
@@ -45,20 +48,26 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
+      creator: xHandle,
+      site: xHandle,
     },
   };
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { Content, ...post } = await getPost(slug);
+  const [{ Content, ...post }, posts] = await Promise.all([getPost(slug), getPosts()]);
+  // Newest first: the newer post sits before this one, the older one after.
+  const index = posts.findIndex((item) => item.slug === slug);
+  const newer = index > 0 ? posts[index - 1] : undefined;
+  const older = index >= 0 ? posts[index + 1] : undefined;
   const { title, description, publishedAt, updatedAt, tags, cover, wordCount } = post;
   const postUrl = `${siteUrl}/blog/${slug}`;
   const author = {
     '@type': 'Person',
     name: 'Jose Arpaia Quintero',
     url: siteUrl,
-    sameAs: [mediaLinks.github, mediaLinks.linkedin],
+    sameAs: [mediaLinks.github, mediaLinks.linkedin, mediaLinks.x],
   };
 
   const postJsonLd = {
@@ -100,6 +109,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <Content />
           </div>
         </article>
+
+        <footer className="mt-12 flex flex-col gap-10 border-t border-border pt-8">
+          <ShareLinks url={postUrl} title={title} via={xHandle.slice(1)} />
+          <AuthorBox />
+          <PostNav older={older} newer={newer} />
+        </footer>
       </main>
 
       <Footer />
