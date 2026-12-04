@@ -4,7 +4,7 @@ import Script from 'next/script';
 import PageTransition from '@/components/PageTransition';
 import ThemeProvider from '@/components/ThemeProvider';
 import { Toaster } from '@/components/ui/toaster';
-import { mediaLinks } from '@/constants';
+import { mediaLinks, xHandle } from '@/constants';
 import './globals.css';
 
 const geistSans = localFont({
@@ -43,6 +43,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Jose Arpaia Quintero — Full Stack Developer',
     description,
+    creator: xHandle,
+    site: xHandle,
   },
 };
 
@@ -52,7 +54,7 @@ const personJsonLd = {
   name: 'Jose Arpaia Quintero',
   jobTitle: 'Full Stack Developer',
   url: siteUrl,
-  sameAs: [mediaLinks.github, mediaLinks.linkedin],
+  sameAs: [mediaLinks.github, mediaLinks.linkedin, mediaLinks.x],
 };
 
 export default function RootLayout({

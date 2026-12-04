@@ -113,6 +113,9 @@ export default async function HomePage() {
                 <a href={mediaLinks.linkedin} className="hover:text-foreground">
                   LinkedIn
                 </a>
+                <a href={mediaLinks.x} className="hover:text-foreground">
+                  X
+                </a>
               </div>
             </div>
 

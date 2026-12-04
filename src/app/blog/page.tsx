@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import SectionHeading from '@/components/SectionHeading';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { xHandle } from '@/constants';
 import { formatPostDate, getPosts } from '@/lib/blog';
 
 const description =
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Blog — Jose Arpaia Quintero',
     description,
+    creator: xHandle,
+    site: xHandle,
   },
   alternates: {
     canonical: '/blog',

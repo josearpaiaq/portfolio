@@ -35,7 +35,11 @@ export const aboutFacts: { icon: LucideIcon; label: string; value: string }[] = 
 export enum mediaLinks {
   github = 'https://github.com/josearpaiaq',
   linkedin = 'https://www.linkedin.com/in/josearpaia/',
+  x = 'https://x.com/josearpaiaq',
 }
+
+// Used as twitter:creator / twitter:site so shared links credit the author.
+export const xHandle = '@josearpaiaq';
 
 export enum tagsEnum {
   react = 'React',

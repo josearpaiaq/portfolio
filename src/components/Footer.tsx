@@ -27,6 +27,14 @@ export default function Footer() {
           >
             LinkedIn
           </a>
+          <a
+            href={mediaLinks.x}
+            target="_blank"
+            rel="noreferrer"
+            className="transition-colors hover:text-foreground"
+          >
+            X
+          </a>
         </div>
         <p className="text-xs">© {new Date().getFullYear()} Jose Arpaia Quintero</p>
       </div>
