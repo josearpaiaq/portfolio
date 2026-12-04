@@ -128,7 +128,8 @@ export default function PostEditor() {
     setBody(data.body);
   };
 
-  const save = async () => {
+  // closeAfter: leave the editor for the post (or /blog for drafts, which have no page).
+  const save = async (closeAfter = false) => {
     setStatus({ kind: 'saving' });
     const tags = tagsInput
       .split(',')
@@ -144,6 +145,10 @@ export default function PostEditor() {
     const res = await fetch('/api/blog/editor', { method: 'POST', body: form });
     const data = (await res.json()) as { metadata?: PostMetadata; error?: string };
     if (!res.ok || !data.metadata) return setStatus({ kind: 'error', message: data.error });
+    if (closeAfter) {
+      window.location.assign(data.metadata.draft ? '/blog' : `/blog/${effectiveSlug}`);
+      return;
+    }
 
     setMetadata(data.metadata);
     setCoverFile(null);
@@ -189,7 +194,9 @@ export default function PostEditor() {
         className="flex min-h-0 flex-col gap-4 overflow-y-auto border-b border-border p-6 lg:border-b-0 lg:border-r"
         onSubmit={(event) => {
           event.preventDefault();
-          save();
+          const submitter = (event.nativeEvent as SubmitEvent)
+            .submitter as HTMLButtonElement | null;
+          save(submitter?.value === 'close');
         }}
       >
         <Field label="Open" htmlFor="open">
@@ -365,8 +372,16 @@ export default function PostEditor() {
             />
             Draft (hidden from the blog)
           </label>
-          <Button type="submit" disabled={status.kind === 'saving'} className="ml-auto">
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={status.kind === 'saving'}
+            className="ml-auto"
+          >
             {status.kind === 'saving' ? 'Saving…' : 'Save'}
+          </Button>
+          <Button type="submit" value="close" disabled={status.kind === 'saving'}>
+            Save &amp; close
           </Button>
           {status.message && (
             <p
