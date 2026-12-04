@@ -4,6 +4,7 @@ export const metadata = {
     'How I protected the Resend-powered contact endpoint of my portfolio with a honeypot, zod validation and a 10-line Netlify rate limit rule — no Redis, no middleware.',
   publishedAt: '2026-10-14',
   tags: ['Next.js', 'Netlify', 'Security', 'Resend'],
+  cover: '/blog/rate-limiting-nextjs-contact-form-netlify/cover.png',
 };
 
 My portfolio has a contact form that hits a Next.js route handler, which sends me an email through [Resend](https://resend.com). It's the only endpoint on the site that does real work, which also makes it the only thing worth abusing: every request costs an email from my Resend quota, and a script hammering it could burn through that in minutes.
