@@ -7,7 +7,7 @@ export interface PostMetadata {
   publishedAt: string;
   updatedAt?: string;
   tags?: string[];
-  // Path under /public, e.g. /blog/<slug>/cover.png. Shown on the blog index and as the post header.
+  // Path under /public, e.g. /blog/<slug>/cover.webp. Shown on the blog index and as the post header.
   cover?: string;
   // Describes the image for screen readers and SEO (not a credit).
   coverAlt?: string;

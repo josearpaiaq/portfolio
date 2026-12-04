@@ -61,16 +61,34 @@ export async function writePost(slug: string, content: string) {
   await fs.writeFile(filepath, await prettier.format(content, { ...options, filepath }), 'utf8');
 }
 
-// Saves an image to public/blog/<slug>/<name>.<ext> and returns its public path.
+const MAX_IMAGE_WIDTH = 1600;
+
+// Saves an image to public/blog/<slug>/<name>.webp and returns its public path.
+// Images live in git forever, so they're resized and compressed first; EXIF (GPS etc.) is stripped.
+// GIFs are kept as-is to preserve animation.
 export async function writeImage(slug: string, file: File, name: string) {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
   if (!IMAGE_EXTENSIONS.includes(extension)) {
     throw new Error(`Image must be one of: ${IMAGE_EXTENSIONS.join(', ')}`);
   }
+  const input = Buffer.from(await file.arrayBuffer());
+  const { default: sharp } = await import('sharp');
+  const [output, outputExtension] =
+    extension === 'gif'
+      ? [input, 'gif']
+      : [
+          await sharp(input)
+            .rotate() // apply EXIF orientation before it's stripped
+            .resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true })
+            .webp({ quality: 80 })
+            .toBuffer(),
+          'webp',
+        ];
+
   const dir = path.join(PUBLIC_DIR, 'blog', slug);
   await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, `${name}.${extension}`), Buffer.from(await file.arrayBuffer()));
-  return `/blog/${slug}/${name}.${extension}`;
+  await fs.writeFile(path.join(dir, `${name}.${outputExtension}`), output);
+  return `/blog/${slug}/${name}.${outputExtension}`;
 }
 
 // Turns an uploaded file name into a safe base name: "My Diagram (1).PNG" → "my-diagram-1".
