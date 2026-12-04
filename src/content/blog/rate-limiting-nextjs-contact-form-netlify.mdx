@@ -5,6 +5,9 @@ export const metadata = {
   publishedAt: '2026-10-14',
   tags: ['Next.js', 'Netlify', 'Security', 'Resend'],
   cover: '/blog/rate-limiting-nextjs-contact-form-netlify/cover.png',
+  coverCredit: 'Illustration by ivov.dev',
+  coverAlt: 'rate limit visually',
+  coverCreditUrl: 'https://ivov.dev/notes/rate-limiter',
 };
 
 My portfolio has a contact form that hits a Next.js route handler, which sends me an email through [Resend](https://resend.com). It's the only endpoint on the site that does real work, which also makes it the only thing worth abusing: every request costs an email from my Resend quota, and a script hammering it could burn through that in minutes.
