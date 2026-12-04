@@ -15,38 +15,26 @@ No test suite is configured.
 
 ## Architecture
 
-Single-page portfolio built with **Next.js 16 App Router**, deployed to Netlify via `@netlify/plugin-nextjs` (see `netlify.toml`). The main UI renders from `src/app/page.tsx` as a `'use client'` component; `layout.tsx` (server) owns metadata, JSON-LD and the theme provider.
-
-### Scroll layout
-
-CSS scroll snapping is **desktop-only**: `<main>` applies `md:snap-y md:snap-mandatory`; mobile scrolls freely. Each section is wrapped in `<SnappingPage>` (`src/components/SnappingPage.tsx`) with a `snapAlign` prop — `center` (default, fixed `md:h-screen`) or `start` (for sections that can grow taller than one viewport: Experience, Projects, Contact). The `IntersectionObserver` in `page.tsx` tracks which section crosses the middle of the viewport and writes `activeSection` to the Zustand store (drives the navbar active-link indicator).
+Single-page portfolio built with **Next.js 16 App Router**, deployed to Netlify via `@netlify/plugin-nextjs` (see `netlify.toml`). The home is a server component in `src/app/page.tsx`: a sticky header, a hero, then plain single-column sections (`about`, `experience`, `projects`, `writing`, `contact`) linked by `#id` anchors. `layout.tsx` (server) owns metadata, JSON-LD and the theme provider.
 
 ### Theming
 
-Dark/light mode via `next-themes` (`class` attribute, system default, toggle in navbar). All colors are shadcn CSS variables in `globals.css` (lime/zinc palette); use semantic tokens (`bg-background`, `text-muted-foreground`, `text-highlight` for accent text safe on both themes) — never hardcoded palette classes.
-
-### Sections and views
-
-Views live in `src/views/` and map 1:1 to scroll sections: `Home`, `About`, `Experience`, `Projects`, `TechStackPage`, `Contact` (which also mounts the `Footer`). Each view renders inside a `<SnappingPage id="...">` where the `id` must match a key in `sectionsConfig` from `src/constants/index.ts`.
+Dark/light mode via `next-themes` (`class` attribute, system default, toggle in the header). All colors are shadcn CSS variables in `globals.css` (lime/zinc palette); use semantic tokens (`bg-background`, `text-muted-foreground`, `text-highlight` for accent text safe on both themes) — never hardcoded palette classes.
 
 ### Data and content
 
 All portfolio content (jobs, projects, tech tags) is defined in `src/constants/index.ts`:
 
-- `jobs: IJobs[]` — work experience cards (vertical stack)
-- `projects: IProjects[]` — project cards; `featured: true` renders a large `ProjectCard`, the rest render expandable `CompactProjectCard`s. Each has a `status` (`Live` | `WIP` | `Archived`)
-- `tags` + `tagsEnum` — tech stack items with icons, used both in cards (as `Chip` components) and the TechStack grid
-- `sectionsConfig` — maps section names to their DOM ids
+- `jobs: IJobs[]` — work experience
+- `projects: IProjects[]` — `featured: true` projects are listed on the home; all of them on `/projects`. Each has a `status` (`Live` | `WIP` | `Archived`)
+- `tags` + `tagsEnum` — tech stack items with icons, used in project cards
+- `aboutCopy` / `aboutFacts` — About section text
 
 To add a new tech tag: add to `tagsEnum`, add its entry in `tags`, then reference it via `tagsEnum.xxx` in jobs/projects.
 
 ### Types
 
 `src/types/index.ts` defines `IProjects`, `IJobs` and `ProjectStatus`.
-
-### State management
-
-Zustand store (`src/store/index.ts`) tracks three global values: `topVisible` (whether user is at the top section, drives back-to-top button visibility), `navbarIsOpen` (mobile menu state) and `activeSection` (navbar active-link indicator).
 
 ### Contact API
 
@@ -65,7 +53,7 @@ The route validates the body with zod and includes a `company` honeypot field �
 
 - Use `cn()` from `src/lib/utils.ts` for conditional class merging.
 - Colors come from the shadcn `hsl` variables in `globals.css` (lime accent on zinc neutrals, light + dark). `tailwind.config.ts` adds one extra token: `highlight` (accent text with enough contrast on both themes).
-- Animations respect `prefers-reduced-motion` (`FadeIn`, `scrollTo`).
+- Animations respect `prefers-reduced-motion`.
 - Tech icons live in `public/icons/` — mix of `.svg` and `.webp` formats.
 
 <!-- autoskills:start -->
