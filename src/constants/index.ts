@@ -1,38 +1,7 @@
 import { Briefcase, Globe, LucideIcon, MapPin, Sparkles } from 'lucide-react';
 import { IJobs, IProjects, TagIcon } from '@/types';
 
-type SectionOptions = 'home' | 'about' | 'experience' | 'projects' | 'techStack' | 'contact';
-
-export const sectionsConfig: Record<SectionOptions, { id: string }> = {
-  home: {
-    id: 'home',
-  },
-  about: {
-    id: 'about',
-  },
-  experience: {
-    id: 'experience',
-  },
-  projects: {
-    id: 'projects',
-  },
-  techStack: {
-    id: 'techStack',
-  },
-  contact: {
-    id: 'contact',
-  },
-};
-
 export const contactEmail = 'josearpaiaquintero@gmail.com';
-
-export const heroCopy = {
-  kicker: 'Full Stack Developer',
-  name: 'Jose Arpaia Quintero',
-  subtitleLead: 'I build fast, accessible web and mobile apps with',
-  subtitleHighlights: ['React', 'Next.js', 'TypeScript'],
-  heroTech: ['TypeScript', 'React', 'Next.js', 'Node.js', 'Go'],
-};
 
 interface AboutParagraph {
   lead: string;
@@ -43,7 +12,7 @@ interface AboutParagraph {
 export const aboutCopy: { paragraphs: AboutParagraph[] } = {
   paragraphs: [
     {
-      lead: "I'm a full stack developer based in Panamá with over four years of experience building web and mobile applications. I currently work at",
+      lead: "I'm a full stack developer based in Panamá with over five years of experience building web and mobile applications. I currently work at",
       link: { text: 'BlueCore', url: 'https://www.bluecorela.com/' },
       tail: ', crafting mobile banking apps for the financial sector with Ionic and Angular, before that I spent three years at Etyalab shipping web products with Vue, React and Next.js.',
     },
@@ -66,7 +35,11 @@ export const aboutFacts: { icon: LucideIcon; label: string; value: string }[] = 
 export enum mediaLinks {
   github = 'https://github.com/josearpaiaq',
   linkedin = 'https://www.linkedin.com/in/josearpaia/',
+  x = 'https://x.com/josearpaiaq',
 }
+
+// Used as twitter:creator / twitter:site so shared links credit the author.
+export const xHandle = '@josearpaiaq';
 
 export enum tagsEnum {
   react = 'React',
