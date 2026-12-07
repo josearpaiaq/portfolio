@@ -64,7 +64,7 @@ export default async function HomePage() {
             className="absolute -top-32 right-0 h-96 w-96 rounded-full bg-primary/20 blur-3xl"
           />
 
-          <div className="relative mx-auto grid max-w-5xl items-center gap-12 px-6 py-20 md:min-h-[calc(100svh-3.5rem)] md:grid-cols-[1.2fr_1fr] md:py-24">
+          <div className="relative mx-auto grid min-h-[calc(100svh-3.5rem)] max-w-5xl content-center items-center gap-12 px-6 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
             <div className="flex min-w-0 flex-col gap-6">
               {latestPost && (
                 <Link
